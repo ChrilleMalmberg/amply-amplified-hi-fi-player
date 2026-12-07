@@ -19,6 +19,7 @@ import { PLAYER_SKINS } from "@/lib/player-skins";
 import { MenuBar } from "./MenuBar";
 import { WinampCommands } from "./WinampCommands";
 import { UnifiedPlayer } from "./UnifiedPlayer";
+import { NavidromeSettings } from "./NavidromeSettings";
 import { usePlayerInterface, UNIFIED_SKINS } from "@/lib/player-interface";
 
 type Pos = { x: number; y: number };
@@ -67,6 +68,7 @@ function Shell() {
     {intro && <IntroSplash onDone={() => { p.ensureGraph(); setIntro(false); }} />}
     <WaWindow id="unified" title="AmPly · Hi-Fi Player" width={1000} height={780} pos={{ x: 8, y: 8 }} onMove={mv("unified")}>
       {!intro && <UnifiedPlayer skin={UNIFIED_SKINS.some(s => s === skin) ? skin : "silver"} onSkin={setSkin} onInterface={setInterfaceMode} onReset={arrange} onExit={() => window.close()} />}
+      <NavidromeSettings />
     </WaWindow>
   </div>;
 

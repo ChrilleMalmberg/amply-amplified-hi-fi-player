@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ListMusic, Library, SlidersHorizontal, Plug } from "lucide-react";
+import { ListMusic, Library, SlidersHorizontal, Plug, Server } from "lucide-react";
 import { MainWindow } from "./MainWindow";
 import { PlaylistWindow } from "./PlaylistWindow";
 import { EqualizerWindow } from "./EqualizerWindow";
 import { LibraryWindow } from "./LibraryWindow";
+import { NavidromeWindow } from "./NavidromeWindow";
 import { PluginWindow } from "./PluginWindow";
 import { MenuBar } from "./MenuBar";
 import { WinampCommands } from "./WinampCommands";
@@ -27,11 +28,11 @@ export function UnifiedPlayer({ skin, onSkin, onInterface, onReset, onExit }: {
       onCompact={() => setView("playlist")} onFull={() => setView("library")} onArrange={onReset} onExit={onExit}
       onTogglePL={() => setView("playlist")} onToggleEQ={() => setView("eq")} />
     <div className="wa-unified-toolbar" role="tablist" aria-label="Player views">
-      {([{ id: "playlist", label: "Playlist", icon: ListMusic }, { id: "library", label: "Music library", icon: Library }, { id: "eq", label: "Equalizer", icon: SlidersHorizontal }, { id: "plugins", label: "Audio settings", icon: Plug }]).map(({ id, label, icon: Icon }) =>
+      {([{ id: "playlist", label: "Playlist", icon: ListMusic }, { id: "navidrome", label: "Navidrome", icon: Server }, { id: "library", label: "Music library", icon: Library }, { id: "eq", label: "Equalizer", icon: SlidersHorizontal }, { id: "plugins", label: "Audio settings", icon: Plug }]).map(({ id, label, icon: Icon }) =>
         <Button key={id} variant="retro" size="retro" role="tab" aria-selected={view === id} className={`wa-toggle ${view === id ? "wa-on" : ""}`} onClick={() => setView(id)}><Icon />{label}</Button>)}
     </div>
     <div className="wa-unified-body" role="tabpanel">
-      {view === "playlist" ? <PlaylistWindow /> : view === "library" ? <LibraryWindow library={library} onNewWindow={() => setView("library")} /> : view === "eq" ? <EqualizerWindow onAdvanced={() => setView("plugins")} /> : <PluginWindow />}
+      {view === "playlist" ? <PlaylistWindow /> : view === "navidrome" ? <NavidromeWindow /> : view === "library" ? <LibraryWindow library={library} onNewWindow={() => setView("library")} /> : view === "eq" ? <EqualizerWindow onAdvanced={() => setView("plugins")} /> : <PluginWindow />}
     </div>
     <MainWindow onTogglePL={() => setView("playlist")} onToggleEQ={() => setView(v => v === "eq" ? "playlist" : "eq")} />
     <div className="wa-unified-status"><span>{p.tracks.length} tracks · {fmtTime(total)}</span><span>{p.playing ? p.paused ? "Paused" : "Playing" : "Stopped"} · {Math.round(p.sampleRate / 1000)} kHz</span></div>

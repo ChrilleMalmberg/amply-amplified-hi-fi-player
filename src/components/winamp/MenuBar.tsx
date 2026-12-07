@@ -137,6 +137,7 @@ export function MenuBar({ skin, onSkin, onOpenLibrary, onOpenPlugins, onCompact,
       </>)}
       {menu("settings", "Options", <>
         {item("Audio plug-ins / Advanced EQ", onOpenPlugins)}
+        <Button variant="retro" size="retro" className="wa-menu-item" role="menuitem" onClick={() => { setOpen(null); window.dispatchEvent(new Event("amply:navidrome-settings")); }}>Navidrome Server…</Button>
         {desktopBridge() && <Button variant="retro" size="retro" className="wa-menu-item" role="menuitem" onClick={() => { setOpen(null); window.dispatchEvent(new Event("amply:home-assistant-settings")); }}>Home Assistant…</Button>}
         {onTop && check(onTop.value, "Always on top", () => onTop.set(!onTop.value))}
       </>)}

@@ -4,8 +4,31 @@ import { nextIndex, prevIndex, readTags } from "@/lib/winamp-logic";
 import { indexAfterEnd, nextRepeat, type RepeatMode } from "@/lib/winamp-features";
 import { QUEUE_KEY, loadPlaylist, savePlaylist, type StoredItem } from "@/lib/playlist-store";
 import { applyEqualizer, effectiveBalance, normalizeEqGain, type AudioCapabilities } from "@/lib/audio-plugins";
+import { loadNavidromeConfig, scrobbleSong } from "@/lib/navidrome";
 
-export type Track = { id: number; file: File; url: string; title: string; duration: number };
+export type RemoteTrackInput = {
+  url: string;
+  title: string;
+  duration: number;
+  remoteId: string;
+  source: "navidrome";
+  artist?: string;
+  album?: string;
+  coverUrl?: string;
+};
+
+export type Track = {
+  id: number;
+  file: File;
+  url: string;
+  title: string;
+  duration: number;
+  remoteId?: string;
+  source?: "local" | "navidrome";
+  artist?: string;
+  album?: string;
+  coverUrl?: string;
+};
 
 /** Winamp 2.x equalizer bands (Hz). */
 export const EQ_FREQS = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000];
@@ -134,7 +157,7 @@ function usePlayerState() {
       old.tracks.forEach((t) => {
         if (!retained.has(t.url)) {
           releaseMetadata(t.url);
-          URL.revokeObjectURL(t.url);
+          if (t.url.startsWith("blob:")) URL.revokeObjectURL(t.url);
         }
       });
       // Update synchronously: several edits/commands can arrive before React renders.
@@ -202,6 +225,7 @@ function usePlayerState() {
 
   useEffect(() => {
     const a = new Audio();
+    a.crossOrigin = "anonymous";
     a.preload = "auto";
     a.volume = 0.8;
     audioRef.current = a;
@@ -218,6 +242,10 @@ function usePlayerState() {
     const onPause = () => setPaused(true);
     const onEnded = () => {
       const s = st.current;
+      const finished = s.tracks[s.current];
+      if (finished?.source === "navidrome" && finished.remoteId) {
+        void scrobbleSong(loadNavidromeConfig(), finished.remoteId, true).catch(() => {});
+      }
       const n = indexAfterEnd(s.current, s.tracks.length, { shuffle: s.shuffle, repeat: s.repeatMode, stopAfter: s.stopAfter });
       if (s.stopAfter) setStopAfter(false);
       if (n >= 0) playAt(n);
@@ -241,7 +269,7 @@ function usePlayerState() {
       a.load();
       audioRef.current = null;
       for (const url of metadata.keys()) releaseMetadata(url);
-      st.current.tracks.forEach(t => URL.revokeObjectURL(t.url));
+      st.current.tracks.forEach((t) => { if (t.url.startsWith("blob:")) URL.revokeObjectURL(t.url); });
       void ctxRef.current?.close();
       ctxRef.current = null;
       analyserRef.current = null;
@@ -299,7 +327,7 @@ function usePlayerState() {
           releaseMetadata(t.url);
         };
         m.onerror = () => {
-          setSkipped((s) => [...s, t.file.name]);
+          setSkipped((s) => [...s, t.file?.name ?? t.title]);
           releaseMetadata(t.url);
         };
         m.src = t.url;
@@ -327,7 +355,8 @@ function usePlayerState() {
   );
 
   const toItems = useCallback(
-    (ts: Track[]): StoredItem[] => ts.map((t) => ({ file: t.file, title: t.title, duration: t.duration })),
+    (ts: Track[]): StoredItem[] =>
+      ts.filter((t) => t.source !== "navidrome").map((t) => ({ file: t.file, title: t.title, duration: t.duration })),
     [],
   );
 
@@ -405,6 +434,31 @@ function usePlayerState() {
     playAt(0);
   };
 
+  const tracksFromRemote = (items: RemoteTrackInput[]): Track[] =>
+    items.map((item) => ({
+      id: idRef.current++,
+      file: new File([], item.title, { type: "audio/mpeg" }),
+      url: item.url,
+      title: item.title,
+      duration: item.duration,
+      remoteId: item.remoteId,
+      source: item.source,
+      ...(item.artist ? { artist: item.artist } : {}),
+      ...(item.album ? { album: item.album } : {}),
+      ...(item.coverUrl ? { coverUrl: item.coverUrl } : {}),
+    }));
+  const appendRemoteTracks = (items: RemoteTrackInput[]) => {
+    if (!items.length) return;
+    const added = tracksFromRemote(items);
+    updateTracks((old) => [...old, ...added]);
+  };
+  const playRemoteTracks = (items: RemoteTrackInput[]) => {
+    if (!items.length) return;
+    const added = tracksFromRemote(items);
+    updateTracks(added);
+    playAt(0);
+  };
+
   const a = () => audioRef.current;
   const api = {
     tracks,
@@ -428,6 +482,8 @@ function usePlayerState() {
     loadItems,
     appendItems,
     playItems,
+    appendRemoteTracks,
+    playRemoteTracks,
     saveAs: (name: string) => savePlaylist({ name, items: toItems(tracks), savedAt: Date.now() }),
     duration: tracks[current]?.duration ?? 0,
     play: () => {

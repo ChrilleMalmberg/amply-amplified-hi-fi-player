@@ -1,17 +1,17 @@
-; AmPly HiFi Player V-4.0 installer
+; AmPly HiFi Player V-4.1 installer
 Unicode true
 !ifndef PACKAGE_DIR
   !define PACKAGE_DIR "..\electron-release\Ampli Player-win32-x64"
 !endif
 !ifndef INSTALLER_OUT
-  !define INSTALLER_OUT "..\electron-release\AmPly-V4.0-Setup.exe"
+  !define INSTALLER_OUT "..\electron-release\AmPly-V4.1-Setup.exe"
 !endif
-Name "AmPly HiFi Player V-4.0"
+Name "AmPly HiFi Player V-4.1"
 OutFile "${INSTALLER_OUT}"
-VIProductVersion "4.0.0.0"
+VIProductVersion "4.1.0.0"
 VIAddVersionKey "ProductName" "AmPly HiFi Player"
-VIAddVersionKey "FileDescription" "AmPly HiFi Player V-4.0 Setup"
-VIAddVersionKey "FileVersion" "4.0.0"
+VIAddVersionKey "FileDescription" "AmPly HiFi Player V-4.1 Setup"
+VIAddVersionKey "FileVersion" "4.1.0"
 InstallDir "$LOCALAPPDATA\Programs\Ampli Player"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma

@@ -19,6 +19,7 @@ import { UnifiedPlayer } from "./UnifiedPlayer";
 import { WindowMenu } from "./WindowMenu";
 import { usePlayerInterface, UNIFIED_SKINS, type PlayerInterface } from "@/lib/player-interface";
 import { HomeAssistantPlayerBridge, HomeAssistantSettings } from "./HomeAssistant";
+import { NavidromeSettings } from "./NavidromeSettings";
 
 function NativeFrame({panel,title,children,controls}:{panel:NativePanel;title:string;children:ReactNode;controls?:ReactNode}) {
   const [state,setState]=useState<NativeWindowState>({detached:false,grouped:false});
@@ -96,6 +97,7 @@ export function NativeDesktop({panel}:{panel:NativePanel}) {
     }}>
     {panel.kind==="main" && <PlayerBroadcaster/>}
     {panel.kind === "main" && <HomeAssistantSettings />}
+    {panel.kind === "main" && <NavidromeSettings />}
     {panel.kind === "main" && !intro && <HomeAssistantPlayerBridge />}
     {!intro && !unified && <WinampCommands onTogglePL={()=>bridge?.control("toggle","pl")} onToggleEQ={()=>bridge?.control("toggle","eq")} onOpenLibrary={()=>bridge?.control("open","library")}/>}
     {intro?<IntroSplash onDone={()=>{p.ensureGraph();setIntro(false);bridge?.control("ready");}}/>:<NativeFrame panel={panel} title={title} controls={unified ? undefined : controls}>
