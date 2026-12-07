@@ -35,7 +35,7 @@ AmPly is a Win95-styled, sharp-edged audiophile music player with modern functio
 
 ## Windows app
 
-Download [the v4.0 Windows installer](https://github.com/ChrilleMalmberg/amply-amplified-hi-fi-player/releases/download/v4.0/AmPly-V4.0-Setup.exe) and run it. It is unsigned, so Windows SmartScreen may warn: click **More info → Run anyway** only if you downloaded the installer from this project's release.
+Download [the v4.1 Windows installer](https://github.com/ChrilleMalmberg/amply-amplified-hi-fi-player/releases/download/v4.1/AmPly-V4.1-Setup.exe) and run it. It is unsigned, so Windows SmartScreen may warn: click **More info → Run anyway** only if you downloaded the installer from this project's release.
 
 Build it yourself:
 
